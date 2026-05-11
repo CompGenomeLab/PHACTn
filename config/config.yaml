@@ -1,0 +1,38 @@
+configfile: "config/config.yaml"
+
+workdir: /cta/users/ceren.yildirim/_PHACTn/workflow
+
+query_ids_file: "/cta/users/ceren.yildirim/cactus447/alignments/names_4.txt"
+result_dirname: "results/traitgym"
+
+msa_file_pattern: "/cta/users/ceren.yildirim/cactus447/alignments/fasta_nogap/{query_id}.fasta"
+tree_file_path: "/cta/users/ceren.yildirim/cactus447/alignments/hg38.447way.renamed.nh.txt"
+
+query_species: "hg38"
+
+nt_norms:
+  - "NN"
+  - "FN"
+
+
+#IQ-TREE
+iqtree_ancestral_model: "scripts/notr_model.txt"
+iqtree_seed: "777"
+
+#RAXMLNG
+raxml_model: "GTR{scripts/notr_model.txt}+R4"
+raxml_seed: "777"
+
+
+#SCORE COMPUTATION
+weights: "0.1,0.5,0,1,2,3,5,mean,median,X,CountNodes_1,CountNodes_2,CountNodes_3,CountNodes_4,0_MinNode_Mix,0_MinNode_Mix2"
+#weights: "0"
+
+pattern: ["CountNodes_3"]
+
+#GAP CORRECTION
+nt_cols: "A,T,G,C"
+pos_col: "Pos/NT"
+threshold: 0.3
+slope: 0.05
+epsilon: 1e-10

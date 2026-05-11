@@ -1,0 +1,22 @@
+# Snakemake runtime artifacts
+.snakemake/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# R
+*.Rhistory
+*.RData
+
+# Results (pipeline outputs)
+results/
+
+# Logs
+logs/
+*.log
+
+# Conda environments (built by Snakemake)
+.conda/

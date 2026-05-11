@@ -1,0 +1,9 @@
+jobs: 100
+default-resources: [cpus=4, time_min=9600]
+executor: "cluster-generic"
+# precomputed
+#cluster-generic-submit-cmd: "sbatch -A adelab -p genomics -J {rule}.job --mem-per-cpu=6000 --qos adelab --nodes=1 --nodelist={resources.nodes} -t {resources.time_min} -c {resources.cpus} -o logs/cluster/{rule}_%A.out -e logs/cluster/{rule}_%A.err"
+
+cluster-generic-submit-cmd: "sbatch -A adelab -p genomics -J {rule}.job --mem-per-cpu=6000 --qos adelab --nodes=1 -t {resources.time_min} -c {resources.cpus} -o logs/cluster/{rule}_%A.out -e logs/cluster/{rule}_%A.err"
+
+#software-deployment-method: "conda"
