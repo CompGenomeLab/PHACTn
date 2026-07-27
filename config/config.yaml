@@ -2,11 +2,12 @@ configfile: "config/config.yaml"
 
 workdir: /cta/users/ceren.yildirim/_PHACTn/workflow
 
-query_ids_file: "/cta/users/ceren.yildirim/cactus447/alignments/names_4.txt"
-result_dirname: "results/traitgym"
+query_ids_file: "/cta/users/ceren.yildirim/_PHACTn/config/test.txt"
+result_dirname: "results/sample"
 
-msa_file_pattern: "/cta/users/ceren.yildirim/cactus447/alignments/fasta_nogap/{query_id}.fasta"
-tree_file_path: "/cta/users/ceren.yildirim/cactus447/alignments/hg38.447way.renamed.nh.txt"
+msa_file_pattern: "/cta/users/ceren.yildirim/UCSC_470way/chunks/ALL/{query_id}.fasta"
+tree_file_path: "/cta/users/ceren.yildirim/UCSC_470way/tree.nwk"
+
 
 query_species: "hg38"
 
@@ -17,6 +18,7 @@ nt_norms:
 
 #IQ-TREE
 iqtree_ancestral_model: "scripts/notr_model.txt"
+#iqtree_ancestral_model: GTR+G
 iqtree_seed: "777"
 
 #RAXMLNG

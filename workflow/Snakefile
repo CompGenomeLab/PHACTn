@@ -8,8 +8,10 @@ include: "rules/1_preprocess.smk"
 include: "rules/2_ASRstep.smk"
 include: "rules/3_BINARYmsa.smk"
 include: "rules/3_BINARYstep.smk"
-include: "rules/4_GapAWAREstep.smk"
-include: "rules/5_GapAWAREscore.smk"
+#include: "rules/4_GapAWAREstep.smk"
+#include: "rules/5_GapAWAREscore.smk"
+#include: "rules/5_GapAWAREscore_cpp.smk"
+include: "rules/5_GapAWAREscore_combined_cpp.smk"
 include: "rules/6_FinalScore.smk"
 
 all_nt_norms = config["nt_norms"]
