@@ -27,10 +27,10 @@ raxml_seed: "777"
 
 
 #SCORE COMPUTATION
-weights: "0.1,0.5,0,1,2,3,5,mean,median,X,CountNodes_1,CountNodes_2,CountNodes_3,CountNodes_4,0_MinNode_Mix,0_MinNode_Mix2"
-#weights: "0"
+#weights: "0.1,0.5,0,1,2,3,5,mean,median,X,CountNodes_1,CountNodes_2,CountNodes_3,CountNodes_4,0_MinNode_Mix,0_MinNode_Mix2"
+weights: "0.1,0.5,CountNodes_4"
 
-pattern: ["CountNodes_3"]
+pattern: ["CountNodes_4"]
 
 #GAP CORRECTION
 nt_cols: "A,T,G,C"
