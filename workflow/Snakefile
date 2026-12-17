@@ -1,30 +1,50 @@
-configfile: "../config/config.yaml"
-workdir: config["workdir"]
-config["result_dir"] = f"{config['workdir']}/{config['result_dirname']}"
+"""
+PHACTn workflow: one alignment block in, per-position PHACTn scores out.
 
-PHACTN_DIR = "5_PHACTn_{nt_norm}_t" + str(config["threshold"]) + "_s" + str(config["slope"])
+    snakemake -s workflow/Snakefile --configfile <config.yaml> --cores <n>
+
+All relative paths in the config are relative to the directory Snakemake is run from
+(or to --directory). Final output per block and normalisation:
+
+    <results_dir>/<query_id>/5_PHACTn_<nt_norm>/<query_id>_wl_param_<pattern>.csv
+"""
+import os
+
+configfile: os.path.join(workflow.basedir, "..", "config", "config.yaml")
+
+SCRIPTS = os.path.join(workflow.basedir, "scripts")
+RES = config["results_dir"].rstrip("/")
+LOGS = config.get("logs_dir", "logs").rstrip("/")
+
+
+def resolve_model(model):
+    """IQ-TREE model: a model name (e.g. GTR+G) or a file; relative files are looked up in workflow/."""
+    candidate = os.path.join(workflow.basedir, model)
+    return candidate if not os.path.isabs(model) and os.path.exists(candidate) else model
+
+
+IQTREE_MODEL = resolve_model(config["iqtree_ancestral_model"])
+
+
+def intermediate(path):
+    """Large files only needed to compute x (ASR state tables, binary alignment): kept unless keep_intermediate is false."""
+    return path if config.get("keep_intermediate", True) else temp(path)
+
+with open(config["query_ids_file"]) as fh:
+    QUERY_IDS = [line.strip() for line in fh if line.strip() and not line.startswith("#")]
+
+wildcard_constraints:
+    query_id = r"[^/]+",
+    nt_norm = "FN|NN",
 
 include: "rules/1_preprocess.smk"
 include: "rules/2_ASRstep.smk"
-include: "rules/3_BINARYmsa.smk"
 include: "rules/3_BINARYstep.smk"
-#include: "rules/4_GapAWAREstep.smk"
-#include: "rules/5_GapAWAREscore.smk"
-#include: "rules/5_GapAWAREscore_cpp.smk"
-include: "rules/5_GapAWAREscore_combined_cpp.smk"
-include: "rules/6_FinalScore.smk"
+include: "rules/4_gapAwareScore.smk"
+include: "rules/5_PHACTn.smk"
 
-all_nt_norms = config["nt_norms"]
-
-query_ids_file = config["query_ids_file"]
-with open(query_ids_file) as f:
-    query_ids = [line.strip() for line in f if line.strip()]
 
 rule all:
     input:
-        expand("{result_dir}/{query_id}/" + PHACTN_DIR + "/{query_id}_wl_param_{pattern}.csv",
-               result_dir=config["result_dir"],
-               query_id=query_ids,
-               pattern=config["pattern"],
-               nt_norm=all_nt_norms
-              ),
+        expand(RES + "/{query_id}/5_PHACTn_{nt_norm}/{query_id}_wl_param_{pattern}.csv",
+               query_id=QUERY_IDS, nt_norm=config["nt_norms"], pattern=config["pattern"]),

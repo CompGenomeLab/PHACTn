@@ -1,7 +1,7 @@
-name: iqtree_asr
+name: phactn_asr
 channels:
   - conda-forge
   - bioconda
-  - defaults
+  - nodefaults
 dependencies:
   - iqtree=2.3.6

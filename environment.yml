@@ -1,0 +1,22 @@
+# Everything needed to run the workflow without --use-conda:
+#   conda env create -f environment.yml && conda activate phactn
+name: phactn
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - python=3.12
+  - snakemake-minimal>=8
+  - iqtree=2.3.6
+  - numpy
+  - pandas
+  - biopython
+  - r-base=4.4
+  - r-ape
+  - cxx-compiler
+  - zlib
+  - six                # needed by ete3
+  - pip
+  - pip:
+      - ete3==3.1.3

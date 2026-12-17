@@ -1,36 +1,30 @@
-// Combined gap-aware-probability + score computation, in one pass.
+// phactn_score_gapaware.cpp
+// ---------------------------------------------------------------------------
+// Gap-aware phylogenetic score x of PHACTn for one alignment block.
 //
-// This is a separate program from phactn_score.cpp (which is left untouched).
-// It folds the step done by scripts/postProba_indelPerc.py — merging the
-// nucleotide ASR posterior table with the binary indel/gap ASR posterior
-// table into a single gap-aware nucleotide posterior — directly into the
-// scorer, so the combined (~4.67M-row for a typical query) intermediate
-// table never has to be written to or read back from disk, and never goes
-// through a pandas merge.
+// Inputs are the two IQ-TREE ancestral-state tables of the block:
+//   nt_probs  : nucleotide ASR posteriors (*.state[.gz]; Node, Site, State, p_A, p_C, p_G, p_T)
+//   gap_probs : binary (gap / non-gap) ASR posteriors (*.state[.gz]; Node, Site, State, p_0, p_1)
+// They are combined per node and site into gap-aware nucleotide probabilities
+//   p_<nt> = p_<nt>(nucleotide ASR) * (1 - p_0(binary ASR))
+// and scored along the tree with the distance-based node/leaf weights selected by
+// <weights_csv> (PHACTn uses CountNodes_4: w = exp(-d * c), d = distance to the query
+// leaf, c = number of nodes on the path). Pass the literal NONE as gap_probs to score an
+// already-combined table.
 //
-// postProba_indelPerc.py's combination rule, reproduced exactly here:
-//   no_gap_proba = 1 - gap_probs["p_0"]
-//   p_<nt> = nt_probs["p_<nt>"] * no_gap_proba
+// Normalisation is chosen at compile time:
+//   -DNORM_FN=1 -> computescores_FN_gapaware (divide by the number of leaves that carry the
+//                  query nucleotide; used by PHACTn)
+//   -DNORM_FN=0 -> computescores_NN_gapaware (divide by the number of nodes + leaves)
 //
-// Two modes, selected by whether a gap-probs file is supplied:
-//   - Two files given (nt probs + gap/indel probs): combine on the fly as
-//     above, then score.
-//   - One file given (gap-probs argument is the literal string "NONE"):
-//     treat the nt-probs file as an already-combined/gap-aware posterior
-//     table (e.g. the output postProba_indelPerc.py used to write), and
-//     score it directly — this is the same as phactn_score.cpp's behavior.
+// Output: <out_prefix>_wl_param_<w>.csv and <out_prefix>_wol_param_<w>.csv, one row per
+// alignment column, columns Pos/NT,A,T,G,C. "wl" adds the contributions of the observed
+// leaves (used by PHACTn); "wol" uses the ancestral (internal) nodes only.
 //
-// Both the raw IQ-TREE *.state / *.state.gz files (with leading "#" comment
-// lines) and the already-merged plain TSV are accepted; gzip is handled
-// transparently based on the ".gz" file extension.
-//
-// Usage (mirrors the R scripts' argument order, with one extra argument
-// inserted for the optional gap-probs file):
-//   computescores_FN_gapaware <tree.nwk> <nt_probs> <gap_probs|NONE> \
-//       <fasta> <out_prefix> <human_id> <weights_csv>
-//
-// Compiled twice, like phactn_score.cpp, via -DNORM_FN=1/0 to produce
-// computescores_FN_gapaware / computescores_NN_gapaware.
+// Build:  g++ -O3 -std=c++17 -DNORM_FN=1 -o computescores_FN_gapaware phactn_score_gapaware.cpp -lz
+// Usage:  computescores_FN_gapaware <tree.nwk> <nt_probs> <gap_probs|NONE> \
+//             <fasta> <out_prefix> <query_id> <weights_csv>
+// ---------------------------------------------------------------------------
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>

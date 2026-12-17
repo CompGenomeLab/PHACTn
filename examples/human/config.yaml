@@ -1,0 +1,12 @@
+# Human example: one 10-kb block of the UCSC 470-way alignment around HBB (chr11:5,220,001-5,230,000, hg38).
+# Run from the repository root:
+#   snakemake -s workflow/Snakefile --configfile examples/human/config.yaml --cores 8
+# Paths are relative to the directory Snakemake is run from.
+
+query_ids_file: "examples/human/query_ids.txt"            # one block id per line
+msa_file_pattern: "examples/human/data/{query_id}.fasta.gz"
+tree_file: "examples/human/data/hg38.470way.nwk"          # = UCSC hg38.470way.nh (470 species = n_total)
+query_species: "hg38"                                     # name of the query sequence in the FASTA and tree
+
+results_dir: "results/human"
+logs_dir: "logs/human"

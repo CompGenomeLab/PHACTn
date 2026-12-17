@@ -1,0 +1,14 @@
+# Snakemake (>= 8) profile for SLURM clusters. Needs: pip install snakemake-executor-plugin-slurm
+#   snakemake -s workflow/Snakefile --configfile <config.yaml> --profile config/slurm
+# Fill in your account and partition. One job per rule and block; on a 470-species, 10-kb block
+executor: slurm
+jobs: 200
+latency-wait: 60
+retries: 1
+default-resources:
+  slurm_account: "<account>"
+  slurm_partition: "<partition>"
+  mem_mb: 2000
+  runtime: 60          # minutes
+set-threads:
+  iqtree_ancestral: 8

@@ -1,0 +1,11 @@
+# Mouse example: one 10-kb block of the UCSC mm39 35-way alignment around Hbb-bs (chr7:103,470,001-103,480,000, mm39).
+# Run from the repository root:
+#   snakemake -s workflow/Snakefile --configfile examples/mouse/config.yaml --cores 8
+
+query_ids_file: "examples/mouse/query_ids.txt"
+msa_file_pattern: "examples/mouse/data/{query_id}.fasta.gz"
+tree_file: "examples/mouse/data/mm39.35way.nwk"           # = UCSC mm39.35way.nh (35 species = n_total)
+query_species: "mm39"
+
+results_dir: "results/mouse"
+logs_dir: "logs/mouse"

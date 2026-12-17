@@ -1,43 +1,27 @@
+# Nucleotide ancestral sequence reconstruction on the fixed, pruned tree.
 rule iqtree_ancestral:
     input:
-        msa_filtered = "{workdir}/{result_dirname}/{query_id}/1_preprocessed/block-{query_id}_noGapped.fasta",
-        pruned_unrooted_tree = "{workdir}/{result_dirname}/{query_id}/1_preprocessed/prunedtree_{query_id}.nwk_unrooted",
+        msa = RES + "/{query_id}/1_preprocessed/block-{query_id}_noGapped.fasta",
+        tree = RES + "/{query_id}/1_preprocessed/prunedtree_{query_id}.nwk_unrooted",
     output:
-        ancestral_probabilities = "{workdir}/{result_dirname}/{query_id}/2_iqtree_ancestral/{query_id}.state.gz",
-        ancestralTree = "{workdir}/{result_dirname}/{query_id}/2_iqtree_ancestral/{query_id}.treefile",
+        state = intermediate(RES + "/{query_id}/2_iqtree_ancestral/{query_id}.state.gz"),
+        tree = RES + "/{query_id}/2_iqtree_ancestral/{query_id}.treefile",
     params:
-        iqtree_ancestral_out_name = "{workdir}/{result_dirname}/{query_id}/2_iqtree_ancestral/{query_id}",
+        prefix = RES + "/{query_id}/2_iqtree_ancestral/{query_id}",
+        model = IQTREE_MODEL,
+        seed = config["iqtree_seed"],
+    threads: config.get("iqtree_threads", 8)
     log:
-        "{workdir}/logs/{result_dirname}/rules/{query_id}_iqtree_ancestral.err"
+        LOGS + "/{query_id}/iqtree_ancestral.log"
     benchmark:
-        "{workdir}/logs/{result_dirname}/benchmarks/{query_id}_iqtree_ancestral.out"
+        LOGS + "/{query_id}/benchmarks/iqtree_ancestral.tsv"
     conda:
         "../envs/asr.yml"
-    resources:
-        cpus=8
     shell:
         """
-        (
-        echo "`date -R`: {rule} started..." &&
-
-        iqtree2 -redo -s {input.msa_filtered}\
-         -te {input.pruned_unrooted_tree} -m {config[iqtree_ancestral_model]}\
-         -asr --seqtype DNA --seed {config[iqtree_seed]} --safe -nt {resources.cpus}\
-         --prefix {params.iqtree_ancestral_out_name} &&
-
-        gzip -c {params.iqtree_ancestral_out_name}.state > {output.ancestral_probabilities} &&
-        rm {params.iqtree_ancestral_out_name}.state &&
-
-        echo "`date -R`: {rule} ended successfully!" ||
-        {{ echo "`date -R`: {rule} failed..."; exit 1; }} ) >> {log} 2>&1
-
-        if [ ! -s {output.ancestral_probabilities} ]; then
-            echo "`date -R`: Output is empty. Exiting..." >> {log}
-            exit 1
-        fi
-
-        if [ ! -s {output.ancestralTree} ]; then
-            echo "`date -R`: Output is empty. Exiting..." >> {log}
-            exit 1
-        fi
+        iqtree2 -redo -s {input.msa} -te {input.tree} -m {params.model} \
+            -asr --seqtype DNA --seed {params.seed} --safe -nt {threads} \
+            --prefix {params.prefix} > {log} 2>&1
+        gzip -c {params.prefix}.state > {output.state} && rm {params.prefix}.state
+        test -s {output.state} && test -s {output.tree}
         """

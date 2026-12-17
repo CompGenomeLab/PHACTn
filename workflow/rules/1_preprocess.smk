@@ -1,70 +1,39 @@
-rule processMSA:
+# Remove sequences that are only gaps / N from the block and prune the tree to the remaining species.
+rule process_msa:
     input:
-        msa_file = lambda wildcards: f"{config['msa_file_pattern']}".format(query_id=wildcards.query_id),
-        tree = lambda wildcards: f"{config['tree_file_path']}",
+        msa = lambda wc: config["msa_file_pattern"].format(query_id=wc.query_id),
+        tree = config["tree_file"],
     output:
-        msa_filtered = "{workdir}/{result_dirname}/{query_id}/1_preprocessed/block-{query_id}_noGapped.fasta",
-        pruned_tree = "{workdir}/{result_dirname}/{query_id}/1_preprocessed/prunedtree_{query_id}.nwk",
+        msa = RES + "/{query_id}/1_preprocessed/block-{query_id}_noGapped.fasta",
+        tree = RES + "/{query_id}/1_preprocessed/prunedtree_{query_id}.nwk",
     log:
-        "{workdir}/logs/{result_dirname}/rules/{query_id}_gapped_filtered.err"
+        LOGS + "/{query_id}/process_msa.log"
     benchmark:
-        "{workdir}/logs/{result_dirname}/benchmarks/{query_id}_gapped_filtered.out"
+        LOGS + "/{query_id}/benchmarks/process_msa.tsv"
     conda:
         "../envs/core.yml"
-    resources:
-        cpus=4
     shell:
         """
-        (
-        echo "`date -R`: {rule} started..." &&
-
-        python3 scripts/process_MSA.py \
-         --input_msa {input.msa_file} \
-         --input_tree {input.tree} \
-         --output_msa {output.msa_filtered} \
-         --output_tree {output.pruned_tree} &&
-
-        echo "`date -R`: {rule} ended successfully!" ||
-        {{ echo "`date -R`: {rule} failed..."; exit 1; }} ) >> {log} 2>&1
-
-        if [ ! -s {output.msa_filtered} ]; then
-            echo "`date -R`: Output is empty. Exiting..." >> {log}
-            exit 1
-        fi
-        
-        if [ ! -s {output.pruned_tree} ]; then
-            echo "`date -R`: Output is empty. Exiting..." >> {log}
-            exit 1
-        fi
-
+        python3 {SCRIPTS}/process_MSA.py \
+            --input_msa {input.msa} --input_tree {input.tree} \
+            --output_msa {output.msa} --output_tree {output.tree} > {log} 2>&1
+        test -s {output.msa} && test -s {output.tree}
         """
+
 
 rule unroot_pruned:
     input:
-        pruned_tree = "{workdir}/{result_dirname}/{query_id}/1_preprocessed/prunedtree_{query_id}.nwk"
+        RES + "/{query_id}/1_preprocessed/prunedtree_{query_id}.nwk",
     output:
-        "{workdir}/{result_dirname}/{query_id}/1_preprocessed/prunedtree_{query_id}.nwk_unrooted"
+        RES + "/{query_id}/1_preprocessed/prunedtree_{query_id}.nwk_unrooted",
     log:
-        "{workdir}/logs/{result_dirname}/rules/{query_id}_unroot.err"
+        LOGS + "/{query_id}/unroot.log"
     benchmark:
-        "{workdir}/logs/{result_dirname}/benchmarks/{query_id}_unroot.out"
+        LOGS + "/{query_id}/benchmarks/unroot.tsv"
     conda:
         "../envs/core.yml"
-    resources:
-        cpus=4
     shell:
         """
-        (
-        echo "`date -R`: {rule} started..." &&
-
-        Rscript scripts/unroot_tree.R {input.pruned_tree} {output} &&
-
-        echo "`date -R`: {rule} ended successfully!" ||
-        {{ echo "`date -R`: {rule} failed..."; exit 1; }} ) >> {log} 2>&1
-
-        if [ ! -s {output} ]; then
-            echo "`date -R`: Output is empty. Exiting..." >> {log}
-            exit 1
-        fi
+        Rscript {SCRIPTS}/unroot_tree.R {input} {output} > {log} 2>&1
+        test -s {output}
         """
-

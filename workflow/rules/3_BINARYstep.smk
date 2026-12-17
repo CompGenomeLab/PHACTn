@@ -1,42 +1,42 @@
+# Gap / non-gap (0/1) alignment and its ancestral reconstruction on the tree from step 2 (branch lengths fixed).
+rule binary_msa:
+    input:
+        RES + "/{query_id}/1_preprocessed/block-{query_id}_noGapped.fasta",
+    output:
+        intermediate(RES + "/{query_id}/1_preprocessed/block-{query_id}.fasta_Binary"),
+    log:
+        LOGS + "/{query_id}/binary_msa.log"
+    benchmark:
+        LOGS + "/{query_id}/benchmarks/binary_msa.tsv"
+    conda:
+        "../envs/core.yml"
+    shell:
+        """
+        python3 {SCRIPTS}/binary_msa.py --msa_file {input} --binary_out {output} > {log} 2>&1
+        test -s {output}
+        """
+
+
 rule binary_asr:
     input:
-        msa_binary = "{workdir}/{result_dirname}/{query_id}/1_preprocessed/block-{query_id}.fasta_Binary",
-        ancestralTree = "{workdir}/{result_dirname}/{query_id}/2_iqtree_ancestral/{query_id}.treefile",
+        msa = RES + "/{query_id}/1_preprocessed/block-{query_id}.fasta_Binary",
+        tree = RES + "/{query_id}/2_iqtree_ancestral/{query_id}.treefile",
     output:
-        ancestral_probabilities_binary = "{workdir}/{result_dirname}/{query_id}/3_binary_iqtree_ancestral/{query_id}.state.gz",
-        ancestralTree_binary = "{workdir}/{result_dirname}/{query_id}/3_binary_iqtree_ancestral/{query_id}.treefile",
+        state = intermediate(RES + "/{query_id}/3_binary_iqtree_ancestral/{query_id}.state.gz"),
+        tree = RES + "/{query_id}/3_binary_iqtree_ancestral/{query_id}.treefile",
     params:
-        iqtree_ancestral_out_name = "{workdir}/{result_dirname}/{query_id}/3_binary_iqtree_ancestral/{query_id}",
+        prefix = RES + "/{query_id}/3_binary_iqtree_ancestral/{query_id}",
+    threads: 1
     log:
-        "{workdir}/logs/{result_dirname}/rules/{query_id}_binary_asr.err"
+        LOGS + "/{query_id}/binary_asr.log"
     benchmark:
-        "{workdir}/logs/{result_dirname}/benchmarks/{query_id}_binary_asr.out"
-    resources:
-        cpus=8
+        LOGS + "/{query_id}/benchmarks/binary_asr.tsv"
     conda:
         "../envs/asr.yml"
     shell:
         """
-        (
-        echo "`date -R`: {rule} started..." &&
-
-        iqtree2 -asr \
-        -s {input.msa_binary} -te {input.ancestralTree} \
-        -blfix -m JC2 --safe \
-        --prefix {params.iqtree_ancestral_out_name} --redo &&
-
-        gzip -c {params.iqtree_ancestral_out_name}.state > {output.ancestral_probabilities_binary} &&
-        rm {params.iqtree_ancestral_out_name}.state &&
-
-        echo "`date -R`: {rule} ended successfully!" ||
-        {{ echo "`date -R`: {rule} failed..."; exit 1; }} ) >> {log} 2>&1
-
-        if [ ! -s {output.ancestral_probabilities_binary} ]; then
-            echo "`date -R`: Output is empty. Exiting..." >> {log}
-            exit 1
-        fi
-        if [ ! -s {output.ancestralTree_binary} ]; then
-            echo "`date -R`: Output is empty. Exiting..." >> {log}
-            exit 1
-        fi
+        iqtree2 -asr -s {input.msa} -te {input.tree} -blfix -m JC2 --safe \
+            --prefix {params.prefix} --redo > {log} 2>&1
+        gzip -c {params.prefix}.state > {output.state} && rm {params.prefix}.state
+        test -s {output.state} && test -s {output.tree}
         """

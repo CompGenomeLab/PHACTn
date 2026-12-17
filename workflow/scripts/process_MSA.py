@@ -1,3 +1,4 @@
+import gzip
 from Bio import SeqIO
 from Bio.Seq import Seq
 import argparse
@@ -8,22 +9,28 @@ from typing import List, Set
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
-def process_msa(input_file: str, output_file: str) -> List[str]:
+def process_msa(input_file: str, output_file: str, tree_leaves: Set[str]) -> List[str]:
     """
-    Process an MSA file by removing sequences that are entirely gaps, Ns, or a mix of both.
+    Process an MSA file by removing sequences that are entirely gaps, Ns, or a mix of both, and
+    sequences of species that are not in the tree (the tree defines which species are used).
 
     Parameters:
-        input_file (str): Path to the input FASTA MSA file.
+        input_file (str): Path to the input FASTA MSA file (plain or .gz).
         output_file (str): Path to the filtered output FASTA file.
+        tree_leaves (set): Leaf names of the input tree.
 
     Returns:
         list: IDs of the sequences retained in the filtered alignment.
     """
     alignment_names = []
     original_count = 0
-    with open(output_file, "w") as out_f:
-        for record in SeqIO.parse(input_file, "fasta"):
+    opener = gzip.open if input_file.endswith(".gz") else open
+    with opener(input_file, "rt") as in_f, open(output_file, "w") as out_f:
+        for record in SeqIO.parse(in_f, "fasta"):
             original_count += 1
+            if record.id not in tree_leaves:
+                logging.info(f"Removing sequence not in the tree: {record.id}")
+                continue
             seq_str = str(record.seq).replace("*", "-")
             if all(base in "-Nn" for base in seq_str):
                 logging.info(f"Removing gap/N-only sequence: {record.id}")
@@ -71,7 +78,8 @@ def main(input_msa: str, input_tree: str, output_msa: str, output_tree: str) -> 
         output_tree (str): Path to the output pruned tree file.
     """
     logging.info(f"Starting processing for MSA '{input_msa}' and tree '{input_tree}'.")
-    alignment_names = process_msa(input_msa, output_msa)
+    tree_leaves = set(leaf.name for leaf in Tree(input_tree, format=1))
+    alignment_names = process_msa(input_msa, output_msa, tree_leaves)
     prune_tree(input_tree, output_tree, alignment_names)
     logging.info(f"Processing complete. Filtered files saved to '{output_msa}' and '{output_tree}'.")
 

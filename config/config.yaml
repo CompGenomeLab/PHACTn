@@ -1,40 +1,27 @@
-configfile: "config/config.yaml"
+# Default PHACTn settings. Copy a config from examples/ (or this file) and pass it with --configfile;
+# keys given there override the ones below. Paths are relative to the directory Snakemake is run from.
 
-workdir: /cta/users/ceren.yildirim/_PHACTn/workflow
+# ---- input ----------------------------------------------------------------------------------------------
+query_ids_file: "examples/human/query_ids.txt"            # one block id per line
+msa_file_pattern: "examples/human/data/{query_id}.fasta.gz"  # block alignment, FASTA (.gz allowed)
+tree_file: "examples/human/data/hg38.470way.nwk"          # Newick tree of all species of the alignment
+query_species: "hg38"                                     # name of the query (reference) sequence
 
-query_ids_file: "/cta/users/ceren.yildirim/_PHACTn/config/test.txt"
-result_dirname: "results/sample"
+# ---- output ---------------------------------------------------------------------------------------------
+results_dir: "results"
+logs_dir: "logs"
+bin_dir: "bin"                                            # compiled scorers are written here
 
-msa_file_pattern: "/cta/users/ceren.yildirim/UCSC_470way/chunks/ALL/{query_id}.fasta"
-tree_file_path: "/cta/users/ceren.yildirim/UCSC_470way/tree.nwk"
+# ---- scoring (PHACTn = FN normalisation, CountNodes_4 weights) ------------------------------------------
+nt_norms: ["FN"]                                          # add "NN" for the node-normalised variant
+pattern: ["CountNodes_4"]                                 # weight kernel(s) passed to the scorer
+epsilon: 1.0e-10                                          # S = min(1, 1 - ln(x + eps) / ln eps)
 
+# ---- ancestral reconstruction (IQ-TREE 2) ----------------------------------------------------------------
+iqtree_ancestral_model: "scripts/notr_model.txt"          # equal rates and base frequencies (JC69-like); relative to workflow/
+iqtree_seed: 777
+iqtree_threads: 8
 
-query_species: "hg38"
-
-nt_norms:
-  - "NN"
-  - "FN"
-
-
-#IQ-TREE
-iqtree_ancestral_model: "scripts/notr_model.txt"
-#iqtree_ancestral_model: GTR+G
-iqtree_seed: "777"
-
-#RAXMLNG
-raxml_model: "GTR{scripts/notr_model.txt}+R4"
-raxml_seed: "777"
-
-
-#SCORE COMPUTATION
-#weights: "0.1,0.5,0,1,2,3,5,mean,median,X,CountNodes_1,CountNodes_2,CountNodes_3,CountNodes_4,0_MinNode_Mix,0_MinNode_Mix2"
-weights: "0.1,0.5,CountNodes_4"
-
-pattern: ["CountNodes_4"]
-
-#GAP CORRECTION
-nt_cols: "A,T,G,C"
-pos_col: "Pos/NT"
-threshold: 0.3
-slope: 0.05
-epsilon: 1e-10
+# ---- disk -----------------------------------------------------------------------------------------------
+keep_intermediate: true                                   # false: delete the ASR state tables and the binary
+                                                          # alignment (~40 of ~52 MB per 470-way block) once used
