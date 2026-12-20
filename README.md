@@ -17,6 +17,7 @@ The framework extends [PHACT](https://doi.org/10.1093/molbev/msac114) (Kuru et a
 * [Computational requirements](#computational-requirements)
 * [Running on a cluster](#running-on-a-cluster)
 * [Model details](#model-details) · [Tested software versions](#tested-software-versions)
+* [Benchmark notebooks](#benchmark-notebooks)
 
 ---
 
@@ -356,6 +357,17 @@ block, with wᵢ = √(exp(−dᵢ²) / cᵢ) (dᵢ: distance to the query, cᵢ
 | Python / NumPy / pandas / Biopython / ete3 | 3.12 / 1.26, 2.5 / 3.0, 3.1 / 1.87, 1.88 / 3.1.3 |
 | R / ape | 4.4 / 5.8 |
 | C++ compiler | g++ 13 and 15 (C++17) with zlib |
+
+---
+
+## Benchmark notebooks
+
+The [`evaluation/`](evaluation/) folder holds the Jupyter notebooks behind the benchmark results of the paper:
+the ClinVar–gnomAD benchmark (full set and 10 disjoint 1:9 draws), the hard cases on which other tools disagree,
+the benchmark without benign variants whose alternative allele is not observed in the alignment at well-aligned
+positions, and the TraitGym Mendelian and complex-traits sets. They are saved with their outputs, so the results can be read without running them.
+[`evaluation/README.md`](evaluation/README.md) lists the figures and tables each notebook makes, the input
+data and the run order.
 
 ---
 

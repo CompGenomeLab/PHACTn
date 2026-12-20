@@ -1,0 +1,30 @@
+# AIDO.DNA 300M zero-shot variant scoring with ModelGenerator.
+# run_aidodna.sh resolves the two input paths under GENBIO_DATA_DIR.
+trainer:
+  accelerator: auto
+  devices: auto
+  logger: false
+  callbacks:
+    - class_path: modelgenerator.callbacks.PredictionWriter
+      dict_kwargs:
+        output_dir: output_logs_CG
+        filetype: tsv
+        write_cols: [refs, mutations, score, label]
+
+model:
+  class_path: modelgenerator.tasks.ZeroshotPredictionDiff
+  init_args:
+    backbone:
+      class_path: modelgenerator.backbones.aido_dna_300m
+      init_args:
+        frozen: true
+
+data:
+  class_path: modelgenerator.data.ClinvarRetrieve
+  init_args:
+    method: Diff
+    window: 512  # Flanking bases on each side of the variant
+    batch_size: 5
+    test_split_files:
+      - genbio_finetune/dna_datasets/CG.tsv
+    reference_file: genbio_finetune/dna_datasets/hg38.fa
