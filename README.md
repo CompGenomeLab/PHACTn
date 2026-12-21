@@ -334,4 +334,6 @@ Yildirim C, Kuru N, Adebali O. PHACTn enables training-free, context-independent
 
 ## License
 
-The original PHACTn scores and accompanying documentation in the [Zenodo dataset](https://doi.org/10.5281/zenodo.25458419) are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Third-party data and comparator scores retain their own terms, described in the dataset’s `NOTICE.txt`.
+The PHACTn code in this repository is licensed under the [MIT License](LICENSE).
+
+The original PHACTn scores and accompanying documentation in the [Zenodo dataset](https://doi.org/10.5281/zenodo.25458419) are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Third-party data and comparator scores retain their own terms. The Nucleotide Transformer (NTv3) and AIDO.DNA scores have separate restrictions on commercial use and model training. AIDO.DNA scores: Powered by GenBio AI. See the dataset's `NOTICE.txt` for details.
